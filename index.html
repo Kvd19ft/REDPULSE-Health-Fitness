@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REDPULSE</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#070707;color:#fff}
+header{position:relative;background:#000;padding:16px 5%;display:flex;justify-content:space-between;border-bottom:1px solid #333}
+.logo{font-size:28px;font-weight:900}.logo span{color:#ff1717}
+main{max-width:1100px;margin:auto;padding:25px 16px 50px}
+.hero{text-align:center;padding:30px 0}.hero h1{font-size:clamp(40px,8vw,70px);font-weight:900;line-height:.95}
+.hero span{color:#ff1717}.hero p{color:#bbb;margin-top:12px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:22px 0}
+.menu button{background:#161616;color:#fff;border:1px solid #333;border-radius:16px;padding:20px 8px;font-weight:800;cursor:pointer}
+.menu button i{display:block;font-style:normal;font-size:32px;margin-bottom:8px}
+.menu button:hover{border-color:#ff1717;transform:translateY(-4px)}
+.menu button.active{background:linear-gradient(135deg,#ff1e1e,#8f0000)}
+.card{background:#121212;border:1px solid #2a2a2a;border-radius:22px;overflow:hidden}
+.card img{width:100%;height:340px;object-fit:cover;display:block}
+.body{padding:26px}.body h2{font-size:42px;font-weight:900}.body h2 span{color:#ff1717}
+.tag{display:inline-block;background:#e10600;padding:6px 12px;border-radius:99px;font-size:13px;font-weight:800;margin:12px 0}
+.meaning{color:#ccc;line-height:1.7}
+.levels{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+.levels button{flex:1;min-width:130px;padding:14px;border-radius:12px;border:1px solid #444;background:#000;color:#fff;font-weight:900;cursor:pointer}
+.levels button.active{background:#e10600;border-color:#ff5555}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.box{background:#080808;border:1px solid #2a2a2a;border-top:4px solid #e10600;border-radius:16px;padding:20px}
+.box h3{margin-bottom:14px}.box li{color:#ccc;line-height:1.55;margin:0 0 10px 18px}.box b{color:#fff}
+.note{background:#2a0000;border:1px solid #e1060066;padding:13px;border-radius:12px;color:#ffd7d7;margin-bottom:16px}
+</style></head><body>
+<header><div class="logo">RED<span>PULSE</span></div><b>WORKOUT MENU</b></header>
+<main>
+<section class="hero"><h1>CHOOSE YOUR<br><span>WEAPON.</span></h1>
+<p>Pick a workout, pick your level, get the plan and diet.</p></section>
+<nav class="menu" id="menu"></nav>
+<section class="card" id="details"></section>
+</main>
+<script>
+const D={
+Yoga:{i:'🧘',img:'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=1200',tag:'Flexibility · Balance · Mind',m:'Yoga uses poses, breathing and meditation to improve flexibility, balance, posture, strength and mental calm. It is low-impact and suits almost everyone.',w:['Sun Salutation x5','Warrior II + Triangle Pose','Tree Pose + Boat Pose','Bridge + Pigeon Pose','10 min meditation'],d:['Eat light before practice','Breakfast: Oats, banana, nuts','Lunch: Roti, dal, vegetables, curd','Snack: Fruit or sprouts','Dinner: Khichdi or soup + paneer']},
+Running:{i:'🏃',img:'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=1200',tag:'Cardio · Endurance · Fat Burn',m:'Running builds heart and lung endurance, burns calories, strengthens legs and improves stamina and mental toughness.',w:['Mon: Easy run','Wed: Intervals 1 min fast, 2 min slow','Thu: Easy run','Sat: Long run','Sun: Stretching'],d:['Before: Banana 45 min before','Breakfast: Eggs/poha + milk','Lunch: Rice, chicken/paneer, vegetables','After: Protein shake or chocolate milk','Dinner: Roti, dal, sabzi, curd']},
+'Weight Lifting':{i:'🏋️',img:'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1200',tag:'Strength · Muscle · Power',m:'Training muscles against resistance like dumbbells and barbells to build muscle, strength, bone density and metabolism.',w:['Mon Push: Bench, Shoulder Press, Triceps','Tue Pull: Deadlift, Rows, Biceps','Thu Legs: Squats, Leg Press, Lunges','Fri: Arms + Abs','Sat: Full body light'],d:['1.6-2g protein per kg bodyweight','Breakfast: Eggs/paneer + oats','Lunch: Rice, chicken/soya, dal','Post-workout: Whey/milk + banana','Dinner: Roti, chicken/paneer, salad']},
+Calisthenics:{i:'🤸',img:'https://images.unsplash.com/photo-1599058917212-d750089bc07e?w=1200',tag:'Bodyweight · Control · Skill',m:'Strength training using only your bodyweight: push-ups, pull-ups and dips. Builds lean muscle and control anywhere, no gym needed.',w:['Mon: Push-ups, Dips, Pike Push-ups','Tue: Pull-ups, Rows, Dead Hang','Wed: Squats, Lunges, Calf Raises','Fri: Repeat Mon + Plank','Sat: Repeat Tue + Leg Raises'],d:['Stay lean, extra fat makes pull-ups harder','Breakfast: Eggs/moong chilla + fruit','Lunch: Rice, dal, soya/chicken','Snack: Yogurt or roasted chana','Dinner: Roti, paneer/chicken, salad']},
+Cycling:{i:'🚴',img:'https://images.unsplash.com/photo-1541625602330-2277a4c46182?w=1200',tag:'Cardio · Legs · Low Impact',m:'Cycling builds leg strength and endurance with low impact on knees. Great for fat loss and stamina.',w:['Mon: Easy ride','Tue: Hill repeats','Thu: Sprint intervals','Fri: Easy ride','Sat: Long ride'],d:['Before: Banana or dates','Breakfast: Poha/upma + eggs','Lunch: Rice, dal, chicken/paneer','Long ride: Water + electrolytes','Dinner: Roti, sabzi, curd, protein']},
+Swimming:{i:'🏊',img:'https://images.unsplash.com/photo-1530549387789-4c1017266635?w=1200',tag:'Full Body · Zero Impact',m:'Swimming works almost every muscle while water supports your body. Perfect for fitness and joint-friendly fat loss.',w:['Mon: Freestyle laps','Tue: Kickboard drills','Thu: 1 lap fast, 1 lap slow','Fri: Breaststroke + backstroke','Sat: Long swim'],d:['Plan meals, swimming makes you hungry','Breakfast: Oats + peanut butter + banana','Lunch: Rice, fish/chicken/paneer','Snack: Milk + nuts','Dinner: Roti, dal, eggs/paneer']},
+HIIT:{i:'🔥',img:'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1200',tag:'Fat Burn · Intensity',m:'High-Intensity Interval Training: short bursts of maximum effort with short rest. Burns many calories in 15-25 minutes.',w:['Burpees','Mountain Climbers','Jump Squats','Push-ups','High Knees + Plank'],d:['Before: Banana 30 min before','Breakfast: Eggs + toast','Lunch: Rice, chicken/soya, vegetables','Snack: Yogurt + fruit','Dinner: Paneer/chicken + salad']},
+Boxing:{i:'🥊',img:'https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?w=1200',tag:'Power · Reflexes · Conditioning',m:'Boxing combines punching, footwork, speed and conditioning to build explosive power, reflexes and cardio fitness.',w:['Mon: Shadow boxing, Jab-Cross','Tue: Bag work + skipping','Wed: Footwork + defence','Fri: Combinations + core','Sat: Partner drills + running'],d:['Eat clean and stay hydrated','Breakfast: Oats + eggs + fruit','Lunch: Rice, chicken/fish/paneer','Pre-training: Dates + banana','Post-training: Protein + carbs']}
+};
+const L={
+Beginner:'Start slow: 2 sets of each, 15-20 minutes total, rest 90 seconds between sets. Focus only on correct form.',
+Intermediate:'Level up: 3-4 sets of each, 30-40 minutes total, rest 60 seconds between sets. Increase speed/weight slightly.',
+Advanced:'Go hard: 4-5 sets of each, 45-60 minutes total, rest 30-45 seconds between sets. Add weight, speed or harder variations.'
+};
+let current='Yoga',level='Beginner';
+const menu=document.getElementById('menu');
+Object.keys(D).forEach(n=>{
+ let b=document.createElement('button');
+ b.innerHTML='<i>'+D[n].i+'</i>'+n;
+ b.onclick=()=>{current=n;render()};
+ b.dataset.name=n;menu.appendChild(b);
+});
+function setLevel(x){level=x;render()}
+function render(){
+ document.querySelectorAll('.menu button').forEach(b=>b.classList.toggle('active',b.dataset.name===current));
+ let d=D[current],parts=current.split(' ');
+ document.getElementById('details').innerHTML=
+ '<img src="'+d.img+'" alt="'+current+'"><div class="body">'+
+ '<h2>'+d.i+' '+parts[0]+' <span>'+parts.slice(1).join(' ')+'</span></h2>'+
+ '<div class="tag">'+d.tag+'</div><p class="meaning">'+d.m+'</p>'+
+ '<div class="levels">'+Object.keys(L).map(x=>'<button class="'+(x===level?'active':'')+'" onclick="setLevel(\''+x+'\')">'+x+'</button>').join('')+'</div>'+
+ '<div class="note"><b>'+level+' mode:</b> '+L[level]+'</div>'+
+ '<div class="grid"><div class="box"><h3>📋 Planned Workout</h3><ul>'+d.w.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'+
+ '<div class="box"><h3>🥗 Diet To Maintain It</h3><ul>'+d.d.map(x=>'<li>'+x+'</li>').join('')+'</ul></div></div></div>';
+}
+render();
+</script></body></html>
